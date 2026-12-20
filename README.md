@@ -11,6 +11,8 @@ The unit of analysis is **one brain slice**. The readouts are:
 * **GSC volume** per slice;
 * **pHH3⁺ cells per mm³ GSC**, optional, from the Imaris `Cell` statistics export.
 
+It also builds the image panels and the multipanel method figure from the same files.
+
 Code only — no data, no results.
 
 ## Requirements
@@ -73,6 +75,28 @@ when only the order, the colours or the axis limits change. `--help` lists every
 Figures are written as PNG (300 dpi), PDF and SVG; the PDF and SVG keep text as text, so labels can
 be edited in Illustrator or Inkscape.
 
+## Image panels and the method figure
+
+```bash
+python -m gsc_invasion.panels --input experiment --out panels --results results \
+    --channels "GSC=488_GFP,pHH3=Cy5,DAPI=DAPI" --conditions DMSO,inhibitorX,inhibitorY
+```
+
+A channel is given as a 0-based index or as the start of its name in the `.ims`; names keep one
+command working across runs whose channel order differs. The first channel listed is the GSC
+channel, which is also what the spheroid is centred on. Projections are read at resolution level 2
+and cached in `panels/mips.pkl`.
+
+| File | What it is |
+|---|---|
+| `mip_panel.*` | Every slice, grouped by condition: a merge row, one row per channel, and an xz row. One display range per channel for the whole run, so slices can be compared by eye. |
+| `mip_merge.*` | One representative slice per condition, merge only. |
+| `method_figure.*` | The multipanel page at final printed size: **A** the method on one example slice (merge, the GSC mask projected along z with the spheroid centre and the R50/R90 circles, and the mask in xz), **B** that slice's cumulative curve, **C** a merge per condition, **D** the cumulative curves of all conditions, **E** the R90 bar plot. |
+
+`--figures panel` makes the big panel alone and is the only one that works without `--results`.
+The representative of a condition is the slice whose R90 is closest to the mean R90 of that
+condition; `--representatives DMSO=slice2,inhibitorX=slice5` and `--example` override that choice.
+
 ## How the measurement works
 
 1. **GSC volume.** The mask is read at full resolution and binned onto a fine grid (10 µm by
@@ -104,6 +128,12 @@ gsc_invasion/
 ├── discovery.py   which files to analyse, their condition, their pHH3 export
 ├── stats.py       Welch, Holm, Mann-Whitney, Hedges' g
 ├── figures.py     curves, bar plots, QC contact sheet
+├── mips.py        projections of the slices, display ranges, merges
+├── panels.py      image panels and the method figure (second command line)
 └── cli.py         the command line
 imaris/XTMaskSurfacesFolder.py   Imaris XTension: write GSC surfaces back as a mask channel
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
