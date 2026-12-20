@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+env/
+venv/
+
+# analysis outputs and data: never in the repository
+results/
+out/
+*.pkl
+*.ims
+*.csv
+*.png
+*.pdf
+*.svg
+*.txt
+!requirements.txt
